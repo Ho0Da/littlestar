@@ -506,6 +506,10 @@ details.meal .mi span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-con
 .catck{min-height:38px;padding:0 12px;border-radius:12px;background:var(--panel);font-weight:800;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--blue)}
 .catck.on{background:var(--mintsoft);color:var(--mint)}
 .lchip small{font-size:11px;margin-inline-start:4px}
+.lglyph{min-width:48px;height:48px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-family:var(--disp);font-size:20px;font-weight:700;padding:0 8px;flex:none;white-space:nowrap}
+.tl:not(.done) .lglyph{background:var(--ambersoft);color:var(--amber)}
+.tl.done .lglyph{background:var(--mintsoft);color:var(--mint)}
+.lchip.inl{outline:2px dashed var(--blue);outline-offset:1px}
 .whobox{background:var(--panel);border-radius:18px;padding:12px}
 .whobox .kc{background:var(--bg)}.whobox .kc.on{background:var(--mintsoft)}
 .lchip.part{background:var(--ambersoft);color:var(--amber)}
@@ -938,26 +942,28 @@ function mealsHTML(){
  ${bottle.length?`<p class="sample" style="margin-top:12px">${bottle.map(fn).join(L(' and ',' و'))} ${L('are bottle-fed: log bottles from Today.','بيرضعوا: سجّلي الرضعات من صفحة اليوم.')}</p>`:''}`}
 
 /* ---------- Activities + Learn ---------- */
-const pickL=c=>{const x=S.lx[c]||[];return present(c).filter(k=>!x.includes(k.id))};
+/* curriculum: today's lesson = rows like the schedule; one tap per part, exceptions inside, everything auto-saved */
+const clsLearned=(c,key)=>{const p=present(c);return p.length?p.filter(k=>S.learn[k.id].includes(key)).length/p.length:0};
+const lesItems=c=>S.lesson[c]?.items||CURR.flatMap(([cn,list],ci)=>list.map((x,i)=>ci+'|'+i).filter(key=>clsLearned(c,key)<.5).slice(0,1));
+const lesEnsure=c=>S.lesson[c]&&S.lesson[c].done?S.lesson[c]:(S.lesson[c]={items:lesItems(c).slice(),done:{}});
+function lesMark(c,key){const L2=lesEnsure(c);if(L2.done[key])return 0;const added={},ks=present(c);ks.forEach(k=>{if(!S.learn[k.id].includes(key)){S.learn[k.id].push(key);added[k.id]=1}});L2.done[key]={at:nowHM(),kids:ks.map(k=>k.id),added};const t=S.taught[c]||(S.taught[c]=[]);t.includes(key)||t.push(key);return ks.length}
+function lesUnmark(c,key){const L2=S.lesson[c],d=L2&&L2.done[key];if(!d)return;Object.keys(d.added).forEach(id=>{const Lr=S.learn[id],i=Lr.indexOf(key);if(i>=0)Lr.splice(i,1)});delete L2.done[key]}
+function lesToggle(c,key,id){const d=S.lesson[c].done[key],Lr=S.learn[id];if(d.kids.includes(id)){d.kids.splice(d.kids.indexOf(id),1);if(d.added[id]){const i=Lr.indexOf(key);if(i>=0)Lr.splice(i,1);delete d.added[id]}}else{d.kids.push(id);if(!Lr.includes(key)){Lr.push(key);d.added[id]=1}}}
 function learnHTML(){
- const c=S.cls,ks=kidsOf(c),pres=present(c),tgt=pickL(c),les=S.lesson[c];
- const learned=key=>tgt.length?tgt.filter(k=>S.learn[k.id].includes(key)).length/tgt.length:0,clsL=key=>pres.length?pres.filter(k=>S.learn[k.id].includes(key)).length/pres.length:0;
- const it=(ci,i)=>P(CURR[ci][1][i]);
- const plan=les?les.items:CURR.flatMap(([cn,list],ci)=>list.map((x,i)=>ci+'|'+i).filter(key=>clsL(key)<.5).slice(0,1));
- const open=S.tlOpen==='lesson',allOn=tgt.length===pres.length;
- const who=`<div class="whobox"><div class="lbl" style="margin:0 0 8px"><span>${L('Who took part?','مين شارك؟')}</span><span>${L(tgt.length+' of '+pres.length,tgt.length+' من '+pres.length)}</span></div>
- <div class="kcs">${pres.map(k=>{const on=tgt.includes(k);return `<button class="kc ${on?'on':''}" data-a="lpick:${k.id}" aria-pressed="${on}">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${on?'✓':L('not today','لأ')}</small></button>`}).join('')||`<span class="sample">${L('No children checked in yet','لسه مفيش أطفال وصلوا')}</span>`}</div>
- ${!allOn&&pres.length?`<button class="link2" style="color:var(--blue)" data-a="lpickall">${L('Select everyone again','اختاري الكل تاني')}</button>`:''}
- <p class="sample" style="margin:6px 0 0">${L('Everything below applies to the selected children only. Untick a child who was here but did not take part.','كل اللي تحت بيتسجّل للمختارين بس. شيلي الطفل اللي كان موجود وما شاركش.')}</p></div>`;
- const lesson=`<div class="tl ${les?'done':''} ${open?'open':''}" style="margin-top:10px"><div class="tlh"><span class="tdot" style="background:var(--mint)"></span><button class="grow tname" data-a="${les?'tlopen:lesson':'noop'}"><b>${L('Today’s lesson','درس النهارده')}</b><small>${les?L(Object.keys(les.v).length+' children learned it','اتعلّموه '+Object.keys(les.v).length):L('For the '+tgt.length+' selected','للمختارين: '+tgt.length)}</small></button>
- ${les?`<button class="tlic" data-a="tlopen:lesson" aria-expanded="${open}">${ic('down',open?'':'flip2')}</button>`:`<button class="tlbtn go2" data-a="lesdone" ${plan.length&&tgt.length?'':'disabled'}>${ic('tick','s')}${L('Done','تمّ')}</button>`}</div>
- <div class="lchips" style="padding:0 10px 10px;margin:0">${plan.map(key=>{const[ci,i]=key.split('|').map(Number);return `<span class="lchip ${les?'done':'today'}" style="min-height:38px">${esc(it(ci,i))}<small class="sample">${P(CURR[ci][0])}</small></span>`}).join('')||`<span class="sample">${L('Everything is learned.','كله اتعلّم.')}</span>`}</div>
- ${les&&open?`<div class="tlk"><p class="sample" style="margin:0 0 8px">${L('Tap a child to add or remove them.','اضغطي على طفل تضيفيه أو تشيليه.')}</p><div class="kcs">${ks.map(k=>{const d=kid(k.id),on=!!les.v[k.id];if(d.att!=='present')return `<span class="kc off">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${L('absent','غايب')}</small></span>`;return `<button class="kc ${on?'on':''}" data-a="lesk:${k.id}" aria-pressed="${on}">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${on?'✓':''}</small></button>`}).join('')}</div><button class="link2" data-a="lesundo">${L('Unmark this','إلغاء التسجيل')}</button></div>`:''}</div>`;
- return `${who}${lesson}
- <div class="sec"><h2>${L('Progress by topic','التقدّم في كل موضوع')}</h2><span class="sample">${allOn?L('Whole class here','الفصل كله'):L('For the '+tgt.length+' selected','للمختارين: '+tgt.length)}</span></div>
- ${CURR.map(([cn,list],ci)=>{const p=list.reduce((s,_,i)=>s+learned(ci+'|'+i),0)/list.length,all=tgt.length&&list.every((_,i)=>learned(ci+'|'+i)>=.999);
-  return `<div class="card lc" style="margin-top:10px"><div class="lch"><h3>${P(cn)}<span>${Math.round(p*100)}%</span></h3><button class="catck ${all?'on':''}" data-a="lcat:${ci}" aria-pressed="${!!all}" ${tgt.length?'':'disabled'}>${ic('tick','s')}${all?L('All learned','اتعلّموه كله'):L('Mark all','علّمي الكل')}</button></div><div class="bar" style="margin-top:6px"><i style="width:${p*100}%;background:var(--mint)"></i></div>
- <div class="lchips">${list.map((x,i)=>{const key=ci+'|'+i,l=learned(key);return `<button class="lchip ${l>=.999?'done':l>0?'part':''}" data-a="lc:${ci}:${i}" aria-pressed="${l>=.999}">${l>=.999?ic('tick'):''}${esc(it(ci,i))}</button>`}).join('')}</div></div>`}).join('')}`}
+ const c=S.cls,ks=kidsOf(c),items=lesItems(c),L2=S.lesson[c],done=items.filter(k=>L2?.done?.[k]).length,it=(ci,i)=>P(CURR[ci][1][i]);
+ const row=key=>{const[ci,i]=key.split('|').map(Number),d=L2?.done?.[key],open=S.tlOpen==='L:'+key;
+  return `<div class="tl ${d?'done':''} ${open?'open':''}"><div class="tlh"><span class="lglyph">${esc(it(ci,i))}</span><button class="grow tname" data-a="${d?'tlopen:L:'+key:'noop'}"><b>${P(CURR[ci][0])}</b><small>${d?L(d.kids.length+' of '+present(c).length+' learned it','اتعلّموه '+d.kids.length+' من '+present(c).length):L('Not yet','لسه')}</small></button>
+  ${d?`<button class="tlic" data-a="tlopen:L:${key}" aria-expanded="${open}" aria-label="${L('Who','مين')}">${ic('down',open?'':'flip2')}</button>`:`<button class="tlic" data-a="lesrm:${key}" aria-label="${L('Remove from today','شيليه من النهارده')}">${ic('x','s')}</button><button class="tlbtn go2" data-a="lesitem:${key}" ${present(c).length?'':'disabled'}>${ic('tick','s')}${L('Done','تمّ')}</button>`}</div>
+  ${d&&open?`<div class="tlk"><p class="sample" style="margin:0 0 8px">${L('Tap a child who didn’t take part in this one. Saved as you tap.','اضغطي على الطفل اللي ما شاركش في الجزء ده. بيتحفظ مع كل ضغطة.')}</p><div class="kcs">${ks.map(k=>{const dd=kid(k.id),on=d.kids.includes(k.id);if(dd.att!=='present')return `<span class="kc off">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${L('absent','غايب')}</small></span>`;return `<button class="kc ${on?'on':''}" data-a="lesk:${key}:${k.id}" aria-pressed="${on}">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${on?'✓':L('didn’t take part','ما شاركش')}</small></button>`}).join('')}</div><button class="link2" data-a="lesundo:${key}">${L('Unmark this part','إلغاء تسجيل الجزء ده')}</button></div>`:''}</div>`};
+ return `<div class="sec" style="margin-top:0"><h2>${L('Today’s lesson','درس النهارده')}</h2><span class="sample">${L(done+' of '+items.length+' done','اتعمل '+done+' من '+items.length)}</span></div>
+ <p class="sample" style="margin:0 0 10px">${L('Tap Done on each part after you teach it: everyone here is ticked. Open it to untick a child who didn’t take part. Everything saves on its own.','اضغطي «تمّ» على كل جزء بعد ما تشرحيه: كل الموجودين بيتعلّموا. افتحيه وشيلي الطفل اللي ما شاركش. كل حاجة بتتحفظ لوحدها.')}</p>
+ ${done<items.length&&items.length>1?`<button class="ghost" style="margin:0 0 8px" data-a="lesdone" ${present(c).length?'':'disabled'}>${ic('tick')}${L('Whole lesson done for everyone','الدرس كله تمّ للكل')}</button>`:''}
+ <div class="tline">${items.map(row).join('')||`<p class="sample">${L('Nothing planned. Tap any item below to add it.','مفيش حاجة متخططة. اضغطي على أي حاجة تحت تضيفيها.')}</p>`}</div>
+ <div class="sec"><h2>${L('Class progress','تقدّم الفصل')}</h2><span class="sample">${L('Tap an item to add it to today','اضغطي على حاجة تضيفيها للنهارده')}</span></div>
+ ${CURR.map(([cn,list],ci)=>{const p=list.reduce((s,_,i)=>s+clsLearned(c,ci+'|'+i),0)/list.length;
+  return `<div class="card lc" style="margin-top:10px"><div class="lch"><h3>${P(cn)}<span>${Math.round(p*100)}%</span></h3></div><div class="bar" style="margin-top:6px"><i style="width:${p*100}%;background:var(--mint)"></i></div>
+ <div class="lchips">${list.map((x,i)=>{const key=ci+'|'+i,l=clsLearned(c,key),inL=items.includes(key);return `<button class="lchip ${l>=.999?'done':l>0?'part':''} ${inL?'inl':''}" data-a="lesadd:${key}" aria-pressed="${inL}" title="${inL?L('In today’s lesson','في درس النهارده'):''}">${l>=.999?ic('tick'):''}${esc(it(ci,i))}</button>`}).join('')}</div></div>`}).join('')}
+ <p class="mleg" style="margin-top:8px"><span><span class="lchip done" style="min-height:28px;min-width:28px;padding:0 8px">✓</span> ${L('everyone learned it','الكل اتعلّمه')}</span><span><span class="lchip part" style="min-height:28px;min-width:28px;padding:0 8px">·</span> ${L('some learned it','البعض اتعلّمه')}</span><span><span class="lchip inl" style="min-height:28px;min-width:28px;padding:0 8px">·</span> ${L('in today’s lesson','في درس النهارده')}</span></p>`}
 
 /* ---------- Reports tab ---------- */
 function checks(k){const d=kid(k.id);return[
@@ -1213,7 +1219,7 @@ function bulk(w){const ks=present(S.cls);ks.forEach(k=>kid(k.id).hy[w]++);if(ks.
  return ks.length?L(`${w==='hand'?'Hand wash':'Teeth brushing'} logged for ${kidsN(ks.length)}`,`اتسجّل ${w==='hand'?'غسيل الإيد':'غسيل الأسنان'} لـ${kidsN(ks.length)}`):L('No children checked in yet','لسه مفيش أطفال وصلوا')}
 function setAmt(id,m,amt){const k=K[id],d=kid(id),mm=menuOf(k)[m],p=d.meals[m];d.meals[m]={amt,items:itemsFor(k,mm,amt),por:mm.items.map(()=>1),sub:p?.sub||(mm.items.some(it=>conflict(k,it).length)?SWAP:''),note:p?.note||'',at:nowHM()}}
 let camPreset={};
-const MUT=new Set(['nowdone','nowedit','lesdone','lesk','lesundo','lcat','tldone','tlk','tlundo','tellt','fdone','sent','save','att','cyc','checkall','allate','amt','bulk','napstart','napend','napsave','lv','lc','astart','astop','join','medgive','checkout','draftall','alert']);
+const MUT=new Set(['nowdone','nowedit','lesdone','lesk','lesundo','lesitem','lesrm','lesadd','tldone','tlk','tlundo','tellt','fdone','sent','save','att','cyc','checkall','allate','amt','bulk','napstart','napend','napsave','lv','lc','astart','astop','join','medgive','checkout','draftall','alert']);
 const A={
  noop(){},
  role(r){S.role=r;S.view=null;S.sel=null;closeSheet();try{history.replaceState(null,'',r==='mgr'?'#manage':'#teacher')}catch(e){}render();scrollTo(0,0)},
@@ -1258,13 +1264,15 @@ const A={
  meal(m){S.meal=m;render()},
  asub(t){S.asub=t;render()},
  tldone(id){const n2=markDone(S.cls,id);S.tlOpen=id;toast(L('Marked for '+kidsN(n2),'اتعلّم لـ'+kidsN(n2)));render()},
- tlopen(id){S.tlOpen=S.tlOpen===id?null:id;render()},
+ tlopen(...a){const id=a.join(':');S.tlOpen=S.tlOpen===id?null:id;render()},
+ lesitem(...a){const key=a.join(':'),n2=lesMark(S.cls,key);S.tlOpen=null;toast(L('Saved for '+kidsN(n2),'اتحفظ لـ'+kidsN(n2)));render()},
+ lesdone(){const c=S.cls;let n2=0;lesItems(c).forEach(k=>{n2=Math.max(n2,lesMark(c,k))});toast(L('Whole lesson saved for '+kidsN(n2),'الدرس كله اتحفظ لـ'+kidsN(n2)));render()},
+ lesk(...a){const id=a.pop(),key=a.join(':');lesToggle(S.cls,key,id);render()},
+ lesundo(...a){lesUnmark(S.cls,a.join(':'));S.tlOpen=null;toast(L('Unmarked','اتلغى'));render()},
+ lesrm(...a){const key=a.join(':'),L2=lesEnsure(S.cls);L2.items=L2.items.filter(x=>x!==key);render()},
+ lesadd(...a){const key=a.join(':'),L2=lesEnsure(S.cls);if(L2.items.includes(key)){if(L2.done[key]){toast(L('Already done today. Unmark it first.','اتعمل النهارده خلاص. الغيه الأول.'));return}L2.items=L2.items.filter(x=>x!==key);toast(L('Removed from today','اتشال من النهارده'))}else{L2.items.push(key);toast(L('Added to today’s lesson','اتضاف لدرس النهارده'))}render()},
  tlundo(id){unmark(S.cls,id);S.tlOpen=null;toast(L('Unmarked','اتلغى التسجيل'));render()},
  tlk(id,kidId){tlToggle(S.cls,id,kidId);render()},
- lesdone(){const c=S.cls,tg=pickL(c),pres=present(c),cl=s2=>pres.length?pres.filter(k=>S.learn[k.id].includes(s2)).length/pres.length:0,items=CURR.flatMap(([cn,list],ci)=>list.map((x,i)=>ci+'|'+i).filter(key=>cl(key)<.5).slice(0,1)),v={};tg.forEach(k=>{const add=items.filter(x=>!S.learn[k.id].includes(x));add.forEach(x=>S.learn[k.id].push(x));v[k.id]=add});S.lesson[c]={items,v,at:nowHM()};const t=S.taught[c]||(S.taught[c]=[]);items.forEach(x=>t.includes(x)||t.push(x));toast(L('Lesson logged for '+kidsN(tg.length),'اتسجّل الدرس لـ'+kidsN(tg.length)));render()},
- lesk(id){const les=S.lesson[S.cls],Lr=S.learn[id];if(les.v[id]){les.v[id].forEach(x=>{const i=Lr.indexOf(x);if(i>=0)Lr.splice(i,1)});delete les.v[id]}else{const add=les.items.filter(x=>!Lr.includes(x));add.forEach(x=>Lr.push(x));les.v[id]=add}render()},
- lesundo(){const les=S.lesson[S.cls];Object.entries(les.v).forEach(([id,add])=>add.forEach(x=>{const Lr=S.learn[id],i=Lr.indexOf(x);if(i>=0)Lr.splice(i,1)}));delete S.lesson[S.cls];S.tlOpen=null;render()},
- lcat(ci){const ks=pickL(S.cls);if(!ks.length){toast(L('Select at least one child','اختاري طفل واحد على الأقل'));return}const keys=CURR[ci][1].map((_,i)=>ci+'|'+i),all=ks.every(k=>keys.every(x=>S.learn[k.id].includes(x)));ks.forEach(k=>{const Lr=S.learn[k.id];keys.forEach(x=>{const i=Lr.indexOf(x);if(all){if(i>=0)Lr.splice(i,1)}else if(i<0)Lr.push(x)})});toast(all?L('Topic unmarked','اتشالت العلامة'):L(P(CURR[ci][0])+' marked as learned',P(CURR[ci][0])+': اتعلّموه كله'));render()},
  sheet(type,id,extra){openSheet(type,id,extra)},
  more(id){openSheet('more',id)},
  close(){closeSheet()},
@@ -1298,9 +1306,6 @@ const A={
  astop(id){const st=actState(S.cls),a=actById(id);st.run=null;if(!st.done.includes(id))st.done.push(id);feed(null,'Finished '+a.name[0],'خلص '+a.name[1],S.cls);toast(L(a.name[0]+' finished','خلص '+a.name[1]));S.actSel=null;render()},
  join(aid,id){const st=actState(S.cls),j=st.joined[aid]||(st.joined[aid]=[]);j.includes(id)?j.splice(j.indexOf(id),1):j.push(id);render()},
  lt(t){S.lt=t;render()},
- lc(ci,i){const key=ci+'|'+i,ks=pickL(S.cls);if(!ks.length){toast(L('Select at least one child','اختاري طفل واحد على الأقل'));return}const all=ks.every(k=>S.learn[k.id].includes(key));ks.forEach(k=>{const Lr=S.learn[k.id];if(all)Lr.splice(Lr.indexOf(key),1);else if(!Lr.includes(key))Lr.push(key)});render()},
- lpick(id){const x=S.lx[S.cls]||(S.lx[S.cls]=[]);x.includes(id)?x.splice(x.indexOf(id),1):x.push(id);render()},
- lpickall(){S.lx[S.cls]=[];render()},
  nowdone(id){const it=schedOf(S.cls).find(x=>x.id===id),n2=markDone(S.cls,id),nx=nowItem(S.cls);toast(L(`${P(it.name)} done for ${kidsN(n2)}`,`${P(it.name)}: اتسجّل لـ${kidsN(n2)}`)+(nx?L(' · next: ',' · الجاي: ')+P(nx.it.name):''));render()},
  nowedit(id){S.tab='activity';S.asub='acts';if(!itemDone(S.cls,schedOf(S.cls).find(x=>x.id===id)))markDone(S.cls,id);S.tlOpen=id;render();setTimeout(()=>{const e=document.querySelector('.tl.open');if(e)e.scrollIntoView({block:'center'})},30)},
  mcat(ci){S.open[ci]=!S.open[ci];render()},
