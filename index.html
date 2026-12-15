@@ -34,6 +34,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 html{-webkit-text-size-adjust:100%}
 body{overscroll-behavior-y:none;touch-action:manipulation}
 button,.kc,.mk,.tag,nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0b1030;z-index:100;pointer-events:none}
 @media (display-mode:standalone){.proto span{display:none}.proto{justify-content:space-between}}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 button:disabled{cursor:default}
@@ -464,8 +465,8 @@ details.meal .mi span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-con
 @media(min-width:1001px){.flist{max-height:600px;overflow-y:auto;display:grid;gap:8px;padding-inline-end:4px}}
 .flist{display:grid;gap:8px}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.gcard{border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:10px;display:grid;gap:6px;align-content:start;justify-items:start}
-.gcard.o{border:2px solid var(--orange)}.gcard.r{border:2px solid var(--coral)}.gcard.dim{opacity:.62}
+.gcard{cursor:pointer;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:10px;display:grid;gap:6px;align-content:start;justify-items:start}
+.gcard .ftag{justify-self:start}.gcard.dim{opacity:.62}
 .gtop{display:flex;align-items:center;gap:8px;width:100%}
 .gtop .av{width:46px;height:46px}.gtop .face{inset:6px;font-size:14px}
 .gname{display:grid;gap:2px;min-width:0}.gname b{font-family:var(--disp);font-size:16px;line-height:1.2}
@@ -506,6 +507,30 @@ details.meal .mi span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-con
 .catck{min-height:38px;padding:0 12px;border-radius:12px;background:var(--panel);font-weight:800;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--blue)}
 .catck.on{background:var(--mintsoft);color:var(--mint)}
 .lchip small{font-size:11px;margin-inline-start:4px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-bottom:8px}
+.lcard{position:relative;border-radius:20px;background:var(--bg);border:2px dashed var(--line);padding:12px 10px;display:grid;justify-items:center;align-content:start;gap:4px;min-height:150px;cursor:pointer;text-align:center}
+.lcard:focus-visible{outline:3px solid var(--sun)}
+.lcard.done{border:2px solid transparent;background:var(--mintsoft)}
+.lcard.add{border-style:dashed;color:var(--blue);font-weight:800;align-content:center;gap:6px;background:none}
+.lcard.add .ic{width:28px;height:28px}
+.lsub{font-size:12px;font-weight:800;color:var(--soft)}
+.lvis{min-height:72px;display:grid;justify-items:center;align-content:center;gap:4px}
+.lgl{font-family:var(--disp);font-size:46px;font-weight:700;line-height:1;color:var(--ink)}
+.ldots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:90px}.ldots i{width:7px;height:7px;border-radius:4px;background:var(--amber)}
+.lsw{width:52px;height:52px;border-radius:26px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.lshape{width:56px;height:56px}
+.lnm{font-weight:800;font-size:14px}
+.lst{font-size:12px;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:3px}
+.lcard.done .lst{color:var(--mint)}
+.lrm{position:absolute;top:6px;inset-inline-end:6px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--soft);background:var(--panel)}
+.pm{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pmr{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));gap:4px;align-items:center;padding:6px 8px;width:100%;border-top:1px solid var(--line);text-align:start}
+.pmr.pmh{border-top:0;background:var(--panel);font-size:11px;font-weight:800;color:var(--soft);text-align:center}
+.pmr.avg{background:var(--panel)}
+.pmr.x{opacity:.5}
+.pmr .pma{position:absolute;opacity:0;pointer-events:none}
+.pmn{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmc{min-height:34px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800}
 .lglyph{min-width:48px;height:48px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-family:var(--disp);font-size:20px;font-weight:700;padding:0 8px;flex:none;white-space:nowrap}
 .tl:not(.done) .lglyph{background:var(--ambersoft);color:var(--amber)}
 .tl.done .lglyph{background:var(--mintsoft);color:var(--mint)}
@@ -539,10 +564,11 @@ details.meal .mi span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-con
 .kmarks{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px 10px;width:100%}
 .mk{display:inline-flex;align-items:center;gap:2px;min-height:28px;padding:0 8px;border-radius:9px;background:var(--panel);font-size:13px;font-weight:800;border:2px solid transparent;white-space:nowrap;color:var(--ink)}
 .mk.ok{background:var(--mintsoft);color:var(--mint)}
-.mk.o{border-color:var(--orange);background:var(--orangesoft);color:var(--orange)}
-.mk.r{border-color:var(--coral);background:var(--coralsoft);color:var(--coral)}
-.kid.o{border:2px solid var(--orange)}
-.kid.r{border:2px solid var(--coral)}
+.mk.o{background:var(--orangesoft);color:var(--orange)}
+.mk.r{background:var(--coralsoft);color:var(--coral)}
+.kid{cursor:pointer}.kid:focus-visible{outline:3px solid var(--sun)}
+.ftag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:none}
+.ftag.r{background:var(--coralsoft);color:var(--coral)}.ftag.o{background:var(--orangesoft);color:var(--orange)}
 .kid.open{box-shadow:0 0 0 3px var(--bluesoft)}
 .kred{padding:0 12px 10px;font-size:13px;font-weight:800;color:var(--coral)}
 .ic.dim2{color:var(--soft)}
@@ -910,18 +936,21 @@ function kidCard(k,al){
  const btn=[];if(k.feed!=='bottle')btn.push(['meal',L('Meal','أكل'),mealsDue(k).length&&mealsDue(k).every(m=>d.meals[m])]);if(k.feed!=='solid')btn.push(['bottle',L('Bottle','رضعة'),d.bottles.length>0]);
  btn.push(['water',L('Water','مية'),waterMl(k.id)>=WATER_T],['nap',d.napRun?L('Wake','صحيان'):L('Nap','نوم'),d.naps.length>0],['hygiene',L('Toilet','حمام'),toiletN(k,d)>0],['note',L('Note','ملاحظة'),d.notes.length>0],['more',L('More','المزيد'),false]);
  const showM=inn||d.out;
- return `<article class="kid ${open?'open':''} ${picked?'sel':''} ${!inn&&!d.out?'dim':''} ${red.length||hot.some(a=>a.hot)?'r':org.length||hot.length?'o':''}">
- <div class="krow"><button class="kmain" data-a="${S.sel?'pick:'+k.id:inn?'exp:'+k.id:'profile:'+k.id}" aria-expanded="${open}">${avatar(k)}<span class="kmeta"><b>${esc(nm(k))}</b><small>${age(k.dob)}${k.feed==='bottle'?' · '+L('Bottle-fed','رضاعة'):k.feed==='mixed'?' · '+L('Bottle + solids','رضاعة وأكل'):''}</small>${tags?`<span class="ktags">${tags}</span>`:''}</span></button>${end}</div>
- ${showM?`<button class="kmarks" data-a="${S.sel?'pick:'+k.id:inn?'exp:'+k.id:'profile:'+k.id}" tabindex="-1" aria-hidden="true">${marks(k)}</button>`:''}
+ const nR=red.length+hot.filter(a=>a.hot).length,nO=org.length+hot.filter(a=>!a.hot).length,act=S.sel?(inn?'pick:'+k.id:'noop'):inn?'exp:'+k.id:d.att==='expected'?'noop':'profile:'+k.id;
+ const ftag=nR?`<span class="ftag r">🚩 ${nR}</span>`:nO?`<span class="ftag o">${L(nO+' missing','ناقص '+nO)}</span>`:'';
+ return `<article class="kid ${open?'open':''} ${picked?'sel':''} ${!inn&&!d.out?'dim':''}" data-a="${act}" ${act!=='noop'?`tabindex="0" ${inn&&!S.sel?`aria-expanded="${open}"`:''}`:''}>
+ <div class="krow"><div class="kmain">${avatar(k)}<span class="kmeta"><b>${esc(nm(k))}</b><small>${age(k.dob)}${k.feed==='bottle'?' · '+L('Bottle-fed','رضاعة'):k.feed==='mixed'?' · '+L('Bottle + solids','رضاعة وأكل'):''}</small>${tags?`<span class="ktags">${tags}</span>`:''}</span></div>${ftag}${end}</div>
+ ${showM?`<div class="kmarks">${marks(k)}</div>`:''}
  ${red.length?`<div class="kred">${red.map(x=>'🚩 '+esc(P(x.text))).join('<br>')}</div>`:''}
- ${open?`<div class="kbody"><div class="qa">${btn.map(b=>`<button class="${b[2]?'done':''}" data-a="${b[0]==='more'?'more:'+k.id:'sheet:'+b[0]+':'+k.id}">${ic(b[0]==='more'?'dots':b[0])}${b[1]}</button>`).join('')}</div>
+ ${open?`<div class="kbody" data-a="noop"><div class="qa">${btn.map(b=>`<button class="${b[2]?'done':''}" data-a="${b[0]==='more'?'more:'+k.id:'sheet:'+b[0]+':'+k.id}">${ic(b[0]==='more'?'dots':b[0])}${b[1]}</button>`).join('')}</div>
  <button class="ghost" data-a="profile:${k.id}">${ic('user')}${L('Open profile and report','افتحي الملف والتقرير')}</button></div>`:''}</article>`}
 function gridHTML(){const al=alerts(S.cls),q=(S.q||'').trim().toLowerCase(),ks=sortKids(kidsOf(S.cls).filter(k=>!q||k.name[0].toLowerCase().includes(q)||k.name[1].includes(q)),al);
  if(!ks.length)return `<div class="empty"><b>${L('No child with that name','مفيش طفل بالاسم ده')}</b></div>`;
  return `<div class="ggrid">${ks.map(k=>{const d=kid(k.id),inn=isIn(k.id),fl=inn||d.out?flagsFor(k):[],red=fl.some(x=>x.sev==='red')||al.some(a=>a.k===k&&a.hot),org=fl.length||al.some(a=>a.k===k);
   const st=inn?(d.napRun?`<span class="state nap">${L('Asleep','نايم')}</span>`:`<span class="sample">${L('In ','وصل ')}${fmt(d.in)}</span>`):d.out?`<span class="sample">${L('Home ','روّح ')}${fmt(d.out)}</span>`:d.att==='absent'?`<span class="sample">${L('Absent','غايب')}</span>`:`<button class="ckin" data-a="att:${k.id}">${L('Check in','حضور')}</button>`;
-  return `<article class="gcard ${red?'r':org?'o':''} ${!inn&&!d.out?'dim':''}"><button class="gtop" data-a="${inn?'sheet:quick:'+k.id:'profile:'+k.id}" aria-label="${esc(nm(k))}">${avatar(k)}<span class="gname"><b>${esc(fn(k))}</b>${k.al.length?`<span class="tag al">${ic('alert','s')}${alg(k.al[0])}</span>`:''}</span></button>${st}
-  ${inn||d.out?`<button class="kmarks" data-a="${inn?'sheet:quick:'+k.id:'profile:'+k.id}" tabindex="-1" aria-hidden="true">${marks(k)}</button>`:''}</article>`}).join('')}</div>`}
+  const act=inn?'sheet:quick:'+k.id:d.att==='expected'?'noop':'profile:'+k.id,nR=fl.filter(x=>x.sev==='red').length+al.filter(a=>a.k===k&&a.hot).length,nO=fl.filter(x=>x.sev==='orange').length+al.filter(a=>a.k===k&&!a.hot).length;
+  return `<article class="gcard ${!inn&&!d.out?'dim':''}" data-a="${act}" ${act!=='noop'?'tabindex="0"':''} aria-label="${esc(nm(k))}"><div class="gtop">${avatar(k)}<span class="gname"><b>${esc(fn(k))}</b>${k.al.length?`<span class="tag al">${ic('alert','s')}${alg(k.al[0])}</span>`:''}</span></div>${st}${nR?`<span class="ftag r">🚩 ${nR}</span>`:nO?`<span class="ftag o">${L(nO+' missing','ناقص '+nO)}</span>`:''}
+  ${inn||d.out?`<div class="kmarks">${marks(k)}</div>`:''}</article>`}).join('')}</div>`}
 function sortKids(ks,al){const rank=k=>{const d=kid(k.id),inn=isIn(k.id),fl=inn||d.out?flagsFor(k):[];if(d.att==='expected')return 4;if(!inn)return fl.some(x=>x.sev==='red')?0:5;if(fl.some(x=>x.sev==='red')||al.some(a=>a.k===k&&a.hot))return 0;if(fl.length||al.some(a=>a.k===k))return 1;return d.napRun?3:2};return ks.slice().sort((a,b)=>rank(a)-rank(b))}
 
 /* ---------- Meals ---------- */
@@ -942,28 +971,48 @@ function mealsHTML(){
  ${bottle.length?`<p class="sample" style="margin-top:12px">${bottle.map(fn).join(L(' and ',' و'))} ${L('are bottle-fed: log bottles from Today.','بيرضعوا: سجّلي الرضعات من صفحة اليوم.')}</p>`:''}`}
 
 /* ---------- Activities + Learn ---------- */
-/* curriculum: today's lesson = rows like the schedule; one tap per part, exceptions inside, everything auto-saved */
+/* curriculum: today = big lesson cards (one tap each), progress = children × topics heat table, details in sheets */
 const clsLearned=(c,key)=>{const p=present(c);return p.length?p.filter(k=>S.learn[k.id].includes(key)).length/p.length:0};
 const lesItems=c=>S.lesson[c]?.items||CURR.flatMap(([cn,list],ci)=>list.map((x,i)=>ci+'|'+i).filter(key=>clsLearned(c,key)<.5).slice(0,1));
 const lesEnsure=c=>S.lesson[c]&&S.lesson[c].done?S.lesson[c]:(S.lesson[c]={items:lesItems(c).slice(),done:{}});
 function lesMark(c,key){const L2=lesEnsure(c);if(L2.done[key])return 0;const added={},ks=present(c);ks.forEach(k=>{if(!S.learn[k.id].includes(key)){S.learn[k.id].push(key);added[k.id]=1}});L2.done[key]={at:nowHM(),kids:ks.map(k=>k.id),added};const t=S.taught[c]||(S.taught[c]=[]);t.includes(key)||t.push(key);return ks.length}
 function lesUnmark(c,key){const L2=S.lesson[c],d=L2&&L2.done[key];if(!d)return;Object.keys(d.added).forEach(id=>{const Lr=S.learn[id],i=Lr.indexOf(key);if(i>=0)Lr.splice(i,1)});delete L2.done[key]}
 function lesToggle(c,key,id){const d=S.lesson[c].done[key],Lr=S.learn[id];if(d.kids.includes(id)){d.kids.splice(d.kids.indexOf(id),1);if(d.added[id]){const i=Lr.indexOf(key);if(i>=0)Lr.splice(i,1);delete d.added[id]}}else{d.kids.push(id);if(!Lr.includes(key)){Lr.push(key);d.added[id]=1}}}
+const CCOL=['#e5484d','#2f6fea','#f5b800','#2fa66a','#f78c1f','#8e4ec6'];
+const SHP=['<circle cx="20" cy="20" r="15"/>','<rect x="6" y="6" width="28" height="28" rx="3"/>','<path d="M20 5 36 34H4Z"/>','<path d="M20 4l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5L20 28l-9.4 5.1 1.8-10.5-7.7-7.5 10.6-1.5Z"/>','<path d="M20 35S5 26 5 15a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 20-15 20Z"/>','<ellipse cx="20" cy="20" rx="16" ry="11"/>'];
+const TSHORT=[['Arabic','عربي'],['English','English'],['Numbers','أرقام'],['Colours','ألوان'],['Shapes','أشكال']];
+function lvis(ci,i){const nm2=P(CURR[ci][1][i]);
+ if(ci<=1)return `<span class="lgl ${ci===0?'':'ltr'}">${esc(nm2)}</span>`;
+ if(ci===2)return `<span class="lgl ltr">${i+1}</span><span class="ldots">${'<i></i>'.repeat(i+1)}</span>`;
+ if(ci===3)return `<span class="lsw" style="background:${CCOL[i]}"></span><span class="lnm">${esc(nm2)}</span>`;
+ return `<svg class="lshape" viewBox="0 0 40 40" aria-hidden="true" fill="${CCOL[(i+1)%6]}">${SHP[i]}</svg><span class="lnm">${esc(nm2)}</span>`}
 function learnHTML(){
- const c=S.cls,ks=kidsOf(c),items=lesItems(c),L2=S.lesson[c],done=items.filter(k=>L2?.done?.[k]).length,it=(ci,i)=>P(CURR[ci][1][i]);
- const row=key=>{const[ci,i]=key.split('|').map(Number),d=L2?.done?.[key],open=S.tlOpen==='L:'+key;
-  return `<div class="tl ${d?'done':''} ${open?'open':''}"><div class="tlh"><span class="lglyph">${esc(it(ci,i))}</span><button class="grow tname" data-a="${d?'tlopen:L:'+key:'noop'}"><b>${P(CURR[ci][0])}</b><small>${d?L(d.kids.length+' of '+present(c).length+' learned it','اتعلّموه '+d.kids.length+' من '+present(c).length):L('Not yet','لسه')}</small></button>
-  ${d?`<button class="tlic" data-a="tlopen:L:${key}" aria-expanded="${open}" aria-label="${L('Who','مين')}">${ic('down',open?'':'flip2')}</button>`:`<button class="tlic" data-a="lesrm:${key}" aria-label="${L('Remove from today','شيليه من النهارده')}">${ic('x','s')}</button><button class="tlbtn go2" data-a="lesitem:${key}" ${present(c).length?'':'disabled'}>${ic('tick','s')}${L('Done','تمّ')}</button>`}</div>
-  ${d&&open?`<div class="tlk"><p class="sample" style="margin:0 0 8px">${L('Tap a child who didn’t take part in this one. Saved as you tap.','اضغطي على الطفل اللي ما شاركش في الجزء ده. بيتحفظ مع كل ضغطة.')}</p><div class="kcs">${ks.map(k=>{const dd=kid(k.id),on=d.kids.includes(k.id);if(dd.att!=='present')return `<span class="kc off">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${L('absent','غايب')}</small></span>`;return `<button class="kc ${on?'on':''}" data-a="lesk:${key}:${k.id}" aria-pressed="${on}">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${on?'✓':L('didn’t take part','ما شاركش')}</small></button>`}).join('')}</div><button class="link2" data-a="lesundo:${key}">${L('Unmark this part','إلغاء تسجيل الجزء ده')}</button></div>`:''}</div>`};
+ const c=S.cls,ks=kidsOf(c),items=lesItems(c),L2=S.lesson[c],done=items.filter(k=>L2?.done?.[k]).length,np=present(c).length;
+ const card=key=>{const[ci,i]=key.split('|').map(Number),d=L2?.done?.[key];
+  return `<div class="lcard ${d?'done':''}" role="button" tabindex="0" data-a="${d?'lwho:'+key:'lesitem:'+key}" aria-label="${esc(P(CURR[ci][0])+' '+P(CURR[ci][1][i]))}">
+  ${d?'':`<button class="lrm" data-a="lesrm:${key}" aria-label="${L('Remove from today','شيليه من النهارده')}">${ic('x','s')}</button>`}
+  <span class="lsub">${P(TSHORT[ci])}</span><span class="lvis">${lvis(ci,i)}</span>
+  <span class="lst">${d?`${ic('tick','s')}${L(d.kids.length+'/'+np+' · edit',d.kids.length+'/'+np+' · تعديل')}`:L('Tap when done','اضغطي لما تخلّصي')}</span></div>`};
+ const heat=p=>`style="background:color-mix(in srgb,var(--mint) ${Math.round(p*70)}%,var(--panel));color:${p>.55?'#fff':'var(--ink)'}"`;
+ const kp=(k,ci)=>CURR[ci][1].filter((_,i)=>S.learn[k.id].includes(ci+'|'+i)).length/CURR[ci][1].length;
+ const cavg=ci=>ks.length?ks.reduce((s,k)=>s+kp(k,ci),0)/ks.length:0;
  return `<div class="sec" style="margin-top:0"><h2>${L('Today’s lesson','درس النهارده')}</h2><span class="sample">${L(done+' of '+items.length+' done','اتعمل '+done+' من '+items.length)}</span></div>
- <p class="sample" style="margin:0 0 10px">${L('Tap Done on each part after you teach it: everyone here is ticked. Open it to untick a child who didn’t take part. Everything saves on its own.','اضغطي «تمّ» على كل جزء بعد ما تشرحيه: كل الموجودين بيتعلّموا. افتحيه وشيلي الطفل اللي ما شاركش. كل حاجة بتتحفظ لوحدها.')}</p>
- ${done<items.length&&items.length>1?`<button class="ghost" style="margin:0 0 8px" data-a="lesdone" ${present(c).length?'':'disabled'}>${ic('tick')}${L('Whole lesson done for everyone','الدرس كله تمّ للكل')}</button>`:''}
- <div class="tline">${items.map(row).join('')||`<p class="sample">${L('Nothing planned. Tap any item below to add it.','مفيش حاجة متخططة. اضغطي على أي حاجة تحت تضيفيها.')}</p>`}</div>
- <div class="sec"><h2>${L('Class progress','تقدّم الفصل')}</h2><span class="sample">${L('Tap an item to add it to today','اضغطي على حاجة تضيفيها للنهارده')}</span></div>
- ${CURR.map(([cn,list],ci)=>{const p=list.reduce((s,_,i)=>s+clsLearned(c,ci+'|'+i),0)/list.length;
-  return `<div class="card lc" style="margin-top:10px"><div class="lch"><h3>${P(cn)}<span>${Math.round(p*100)}%</span></h3></div><div class="bar" style="margin-top:6px"><i style="width:${p*100}%;background:var(--mint)"></i></div>
- <div class="lchips">${list.map((x,i)=>{const key=ci+'|'+i,l=clsLearned(c,key),inL=items.includes(key);return `<button class="lchip ${l>=.999?'done':l>0?'part':''} ${inL?'inl':''}" data-a="lesadd:${key}" aria-pressed="${inL}" title="${inL?L('In today’s lesson','في درس النهارده'):''}">${l>=.999?ic('tick'):''}${esc(it(ci,i))}</button>`}).join('')}</div></div>`}).join('')}
- <p class="mleg" style="margin-top:8px"><span><span class="lchip done" style="min-height:28px;min-width:28px;padding:0 8px">✓</span> ${L('everyone learned it','الكل اتعلّمه')}</span><span><span class="lchip part" style="min-height:28px;min-width:28px;padding:0 8px">·</span> ${L('some learned it','البعض اتعلّمه')}</span><span><span class="lchip inl" style="min-height:28px;min-width:28px;padding:0 8px">·</span> ${L('in today’s lesson','في درس النهارده')}</span></p>`}
+ <p class="sample" style="margin:0 0 10px">${L('Tap a card when you finish teaching it. Everyone here is counted; tap it again to untick a child who didn’t take part.','اضغطي على الكارت لما تخلّصي شرحه. كل الموجودين بيتحسبوا، واضغطي عليه تاني لو حد ما شاركش.')}</p>
+ <div class="lgrid">${items.map(card).join('')}<div class="lcard add" role="button" tabindex="0" data-a="ladd">${ic('plus')}<span>${L('Add to today','ضيفي للنهارده')}</span></div></div>
+ ${done<items.length&&items.length>1&&np?`<button class="ghost" data-a="lesdone">${ic('tick')}${L('Whole lesson done for everyone','الدرس كله تمّ للكل')}</button>`:''}
+ <div class="sec"><h2>${L('Each child’s progress','تقدّم كل طفل')}</h2><span class="sample">${L('Tap a child for details','اضغطي على طفل للتفاصيل')}</span></div>
+ <div class="pm"><div class="pmr pmh"><span></span>${TSHORT.map(t=>`<span>${P(t)}</span>`).join('')}</div>
+ <div class="pmr avg"><span class="pmn">${L('Class','الفصل')}</span>${CURR.map((_,ci)=>{const p=cavg(ci);return `<span class="pmc" ${heat(p)}>${Math.round(p*100)}%</span>`}).join('')}</div>
+ ${ks.map(k=>`<button class="pmr ${kid(k.id).att==='present'?'':'x'}" data-a="sheet:kidlearn:${k.id}">${avatar(k,1).replace('class="av sm"','class="av sm pma"')}<span class="pmn">${esc(fn(k))}</span>${CURR.map((_,ci)=>{const p=kp(k,ci);return `<span class="pmc" ${heat(p)}>${Math.round(p*100)}%</span>`}).join('')}</button>`).join('')}</div>`}
+const LSH={};LSH.lwho=()=>{const[ci,i]=cur.key.split('|').map(Number),d=S.lesson[S.cls].done[cur.key];
+ return head(`${P(CURR[ci][0])} · ${esc(P(CURR[ci][1][i]))}`)+`<p class="sample" style="margin:0 0 10px">${L('Tap a child who didn’t take part. Saved as you tap.','اضغطي على الطفل اللي ما شاركش. بيتحفظ مع كل ضغطة.')}</p>
+ <div class="kcs">${kidsOf(S.cls).map(k=>{const on=d.kids.includes(k.id);if(kid(k.id).att!=='present')return `<span class="kc off">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${L('absent','غايب')}</small></span>`;return `<button class="kc ${on?'on':''}" data-a="lesk:${cur.key}:${k.id}" aria-pressed="${on}">${avatar(k,1)}<b>${esc(fn(k))}</b><small>${on?'✓':L('didn’t take part','ما شاركش')}</small></button>`}).join('')}</div>
+ <button class="go" data-a="close">${L('Done','تمام')}</button><button class="ghost" style="color:var(--coral)" data-a="lesundo:${cur.key}">${L('Not taught today, unmark it','ما اتشرحش النهارده، الغيه')}</button>`};
+LSH.ladd=()=>{const items=lesItems(S.cls);return head(L('Add to today’s lesson','ضيفي لدرس النهارده'))+CURR.map(([cn,list],ci)=>`<div class="lbl">${P(cn)}</div><div class="lchips" style="margin:0">${list.map((x,i)=>{const key=ci+'|'+i,inL=items.includes(key),l=clsLearned(S.cls,key);return `<button class="lchip ${inL?'inl':''} ${l>=.999?'done':l>0?'part':''}" data-a="lesadd:${key}" aria-pressed="${inL}">${inL?ic('tick'):''}${esc(P(x))}</button>`}).join('')}</div>`).join('')+
+ `<p class="mleg" style="margin-top:12px"><span><span class="lchip inl" style="min-height:26px;padding:0 8px">✓</span> ${L('in today’s lesson','في درس النهارده')}</span><span><span class="lchip done" style="min-height:26px;padding:0 8px">·</span> ${L('class already knows it','الفصل عارفه')}</span></p><button class="go" data-a="close">${L('Done','تمام')}</button>`};
+LSH.kidlearn=()=>{const k=K[cur.id],Lr=S.learn[k.id];return head(esc(nm(k)),k)+`<p class="sample" style="margin:0 0 6px">${L('Tick what this child really knows. Use “Already knows all” for a topic learned before joining.','علّمي اللي الطفل عارفه فعلاً. «عارفه كله» للموضوع اللي اتعلّمه قبل ما ييجي.')}</p>`+
+ CURR.map(([cn,list],ci)=>{const n=list.filter((_,i)=>Lr.includes(ci+'|'+i)).length,all=n===list.length;return `<div class="lch" style="margin-top:14px"><b>${P(cn)} <span class="sample">${n}/${list.length}</span></b><button class="catck ${all?'on':''}" data-a="klcat:${k.id}:${ci}">${ic('tick','s')}${all?L('Knows all','عارفه كله'):L('Knew it all before','كان عارفه قبل كده')}</button></div>
+ <div class="lchips" style="margin-top:6px">${list.map((x,i)=>{const key=ci+'|'+i,on=Lr.includes(key);return `<button class="lchip ${on?'done':''}" data-a="klearn:${k.id}:${key}" aria-pressed="${on}">${on?ic('tick'):''}${esc(P(x))}</button>`}).join('')}</div>`}).join('')+`<button class="go" data-a="close">${L('Done','تمام')}</button>`};
 
 /* ---------- Reports tab ---------- */
 function checks(k){const d=kid(k.id);return[
@@ -1180,7 +1229,7 @@ function openSheet(type,id,extra){
  else if(type==='note')cur={type,id,cat:'General',text:'',share:true};
  else if(type==='doctor')cur={type,id,temp:36.8,sym:[],act:[],note:'',notify:true};
  else if(type==='sum')cur={type,id,text:sumText(d)};
- else if(type==='med'||type==='more'||type==='kidm'||type==='quick')cur={type,id};
+ else if(type==='med'||type==='more'||type==='kidm'||type==='quick'||type==='kidlearn')cur={type,id};
  else cur={type,...(extra||{})};
  $('#toast').classList.remove('on','u');paint();$('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#sheet').scrollTop=0;setTimeout(()=>$('#sheet .x')?.focus({preventScroll:true}),260)}
 function paint(){const sh=$('#sheet'),top=sh.scrollTop;sh.innerHTML=SH[cur.type]();sh.scrollTop=top;tick()}
@@ -1219,7 +1268,7 @@ function bulk(w){const ks=present(S.cls);ks.forEach(k=>kid(k.id).hy[w]++);if(ks.
  return ks.length?L(`${w==='hand'?'Hand wash':'Teeth brushing'} logged for ${kidsN(ks.length)}`,`اتسجّل ${w==='hand'?'غسيل الإيد':'غسيل الأسنان'} لـ${kidsN(ks.length)}`):L('No children checked in yet','لسه مفيش أطفال وصلوا')}
 function setAmt(id,m,amt){const k=K[id],d=kid(id),mm=menuOf(k)[m],p=d.meals[m];d.meals[m]={amt,items:itemsFor(k,mm,amt),por:mm.items.map(()=>1),sub:p?.sub||(mm.items.some(it=>conflict(k,it).length)?SWAP:''),note:p?.note||'',at:nowHM()}}
 let camPreset={};
-const MUT=new Set(['nowdone','nowedit','lesdone','lesk','lesundo','lesitem','lesrm','lesadd','tldone','tlk','tlundo','tellt','fdone','sent','save','att','cyc','checkall','allate','amt','bulk','napstart','napend','napsave','lv','lc','astart','astop','join','medgive','checkout','draftall','alert']);
+const MUT=new Set(['klearn','klcat','nowdone','nowedit','lesdone','lesk','lesundo','lesitem','lesrm','lesadd','tldone','tlk','tlundo','tellt','fdone','sent','save','att','cyc','checkall','allate','amt','bulk','napstart','napend','napsave','lv','lc','astart','astop','join','medgive','checkout','draftall','alert']);
 const A={
  noop(){},
  role(r){S.role=r;S.view=null;S.sel=null;closeSheet();try{history.replaceState(null,'',r==='mgr'?'#manage':'#teacher')}catch(e){}render();scrollTo(0,0)},
@@ -1267,10 +1316,14 @@ const A={
  tlopen(...a){const id=a.join(':');S.tlOpen=S.tlOpen===id?null:id;render()},
  lesitem(...a){const key=a.join(':'),n2=lesMark(S.cls,key);S.tlOpen=null;toast(L('Saved for '+kidsN(n2),'اتحفظ لـ'+kidsN(n2)));render()},
  lesdone(){const c=S.cls;let n2=0;lesItems(c).forEach(k=>{n2=Math.max(n2,lesMark(c,k))});toast(L('Whole lesson saved for '+kidsN(n2),'الدرس كله اتحفظ لـ'+kidsN(n2)));render()},
- lesk(...a){const id=a.pop(),key=a.join(':');lesToggle(S.cls,key,id);render()},
- lesundo(...a){lesUnmark(S.cls,a.join(':'));S.tlOpen=null;toast(L('Unmarked','اتلغى'));render()},
+ lesk(...a){const id=a.pop(),key=a.join(':');lesToggle(S.cls,key,id);if(cur)paint();render()},
+ lwho(...a){openSheet('lwho',null,{key:a.join(':')})},
+ ladd(){openSheet('ladd')},
+ klearn(id,...a){const key=a.join(':'),Lr=S.learn[id],i=Lr.indexOf(key);i>=0?Lr.splice(i,1):Lr.push(key);if(cur)paint();render()},
+ klcat(id,ci){const Lr=S.learn[id],keys=CURR[ci][1].map((_,i)=>ci+'|'+i),all=keys.every(x=>Lr.includes(x));keys.forEach(x=>{const i=Lr.indexOf(x);if(all){if(i>=0)Lr.splice(i,1)}else if(i<0)Lr.push(x)});if(cur)paint();render()},
+ lesundo(...a){lesUnmark(S.cls,a.join(':'));S.tlOpen=null;if(cur)closeSheet();toast(L('Unmarked','اتلغى'));render()},
  lesrm(...a){const key=a.join(':'),L2=lesEnsure(S.cls);L2.items=L2.items.filter(x=>x!==key);render()},
- lesadd(...a){const key=a.join(':'),L2=lesEnsure(S.cls);if(L2.items.includes(key)){if(L2.done[key]){toast(L('Already done today. Unmark it first.','اتعمل النهارده خلاص. الغيه الأول.'));return}L2.items=L2.items.filter(x=>x!==key);toast(L('Removed from today','اتشال من النهارده'))}else{L2.items.push(key);toast(L('Added to today’s lesson','اتضاف لدرس النهارده'))}render()},
+ lesadd(...a){const key=a.join(':'),L2=lesEnsure(S.cls);if(L2.items.includes(key)){if(L2.done[key]){toast(L('Already done today. Unmark it first.','اتعمل النهارده خلاص. الغيه الأول.'));return}L2.items=L2.items.filter(x=>x!==key);toast(L('Removed from today','اتشال من النهارده'))}else{L2.items.push(key);toast(L('Added to today’s lesson','اتضاف لدرس النهارده'))}if(cur)paint();render()},
  tlundo(id){unmark(S.cls,id);S.tlOpen=null;toast(L('Unmarked','اتلغى التسجيل'));render()},
  tlk(id,kidId){tlToggle(S.cls,id,kidId);render()},
  sheet(type,id,extra){openSheet(type,id,extra)},
@@ -1315,7 +1368,7 @@ const A={
  vex(t){$('#vinput').value=t;runVoice(t)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,...args]=b.dataset.a.split(':');if(!A[a])return;
  if(MUT.has(a)){snap();undoOK=true}else if(a!=='undo')undoOK=false;A[a].call(b,...args);undoOK=false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#voice').classList.contains('on'))closeVoice();else if(cur)closeSheet();else if(S.sel){S.sel=null;render()}}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a],article[data-a][tabindex],.gcard[data-a][tabindex]')){e.preventDefault();e.target.click();return}if(e.key==='Escape'){if($('#voice').classList.contains('on'))closeVoice();else if(cur)closeSheet();else if(S.sel){S.sel=null;render()}}});
 document.addEventListener('input',e=>{const el=e.target,key=el.dataset.in;if(!key)return;
  if(key==='q'){S.q=el.value;const kl=$('#klist');if(kl)kl.innerHTML=S.mode==='grid'?gridHTML():listHTML(alerts(S.cls));return}
  if(key.startsWith('sum:')){kid(key.slice(4)).summary=el.value;save();return}
@@ -1561,6 +1614,7 @@ function reason(f){const k=f.k,pf=P(k.parent).split(' ')[0],F=fn(k),G=(m,w)=>gv(
 function msgFor(k){const pf=P(k.parent).split(' ')[0],reds=openF(k).filter(f=>f.sev==='red');
  return L(`Hello ${pf}, this is Manal from LittleStars nursery.`,`أهلاً يا ${k.rel==='m'?'مدام':'أستاذ'} ${pf}، معاك${k.rel==='m'?'ي':''} منال من حضانة ليتل ستارز.`)+' '+reds.map(reason).join(' ')+' '+L('Call us any time if you have questions.','لو عندك أي سؤال كلّمينا في أي وقت.')}
 const waLink=()=>'https://wa.me/'+K[cur.id].phone.replace(/\D/g,'')+'?text='+encodeURIComponent(cur.text||'');
+Object.assign(SH,LSH);
 SH.quick=()=>{const k=K[cur.id],d=kid(k.id),fl=flagsFor(k).filter(x=>x.sev==='red'),btn=[];
  if(k.feed!=='bottle')btn.push(['meal',L('Meal','أكل'),mealsDue(k).length&&mealsDue(k).every(m=>d.meals[m])]);if(k.feed!=='solid')btn.push(['bottle',L('Bottle','رضعة'),d.bottles.length>0]);
  btn.push(['water',L('Water','مية'),waterMl(k.id)>=WATER_T],['nap',d.napRun?L('Wake','صحيان'):L('Nap','نوم'),d.naps.length>0],['hygiene',L('Toilet','حمام'),toiletN(k,d)>0],['note',L('Note','ملاحظة'),d.notes.length>0],['more',L('More','المزيد'),false]);
